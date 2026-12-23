@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="Weft.Accounts/Weft.Accounts.csproj" />
+    <Project Path="Weft.Api/Weft.Api.csproj" />
+    <Project Path="Weft.Boards/Weft.Boards.csproj" />
+    <Project Path="Weft.Contracts/Weft.Contracts.csproj" />
+    <Project Path="Weft.Core/Weft.Core.csproj" />
+    <Project Path="Weft.Operations/Weft.Operations.csproj" />
+    <Project Path="Weft.ResourceAccess/Weft.ResourceAccess.csproj" />
+    <Project Path="Weft.Utilities/Weft.Utilities.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Weft.Core.Tests/Weft.Core.Tests.csproj" />
+  </Folder>
+</Solution>

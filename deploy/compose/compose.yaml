@@ -1,0 +1,24 @@
+# Weft with Docker Compose (or podman compose), built from this checkout. It's one container: Weft runs its own
+# database inside it. From the repository root:
+#
+#   docker compose -f deploy/compose/compose.yaml up -d --build
+#
+# then open http://localhost:8080 (or https://localhost:8443, with Weft's own self-signed certificate).
+services:
+  weft:
+    build:
+      context: ../..
+    image: localhost/weft:dev
+    restart: unless-stopped
+    # Time for Weft to stop its database cleanly.
+    stop_grace_period: 30s
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      - "8080:8080"   # HTTP
+      - "8443:8443"   # HTTPS. If you change the left-hand number, also set Https__PublicPort to it.
+    volumes:
+      - weft-data:/data   # the database, sign-in keys, HTTPS certificate and backups: keep this
+
+volumes:
+  weft-data:

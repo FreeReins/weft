@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Operations: card activity, backups and later notifications (MaintenanceManager). Internal apart from
+    OperationsRegistration; Weft.Core references it privately, so Weft.Api sees it only through the manager interfaces.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+    <ProjectReference Include="../Weft.Utilities/Weft.Utilities.csproj" />
+    <ProjectReference Include="../Weft.ResourceAccess/Weft.ResourceAccess.csproj" />
+  </ItemGroup>
+</Project>

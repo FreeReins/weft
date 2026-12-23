@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Small public helpers every layer uses: Rule guards, clock helpers and password hashing.
+  -->
+  <ItemGroup>
+    <!-- Microsoft.AspNetCore.Identity's password hasher (IdentityPasswordHasher). -->
+    <PackageReference Include="WolverineFx" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+  </ItemGroup>
+</Project>

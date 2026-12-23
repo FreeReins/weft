@@ -1,0 +1,79 @@
+# Weekly dependency updates. Minor and patch updates come as one pull request per ecosystem; each major update gets
+# its own pull request to review. Everything except GitHub Actions ships in the app (the web page's devDependencies
+# are built into the page), so those titles start "fix(deps):"; Actions updates start "ci(deps):".
+# In another repo with this layout, change the npm directory.
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /src
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope
+    groups:
+      # Packages that must stay on the same version as each other come in one pull request, majors included. The
+      # catch-all group has to exclude them: for NuGet, Dependabot puts a package in every group it matches, not only
+      # the first, and the two pull requests then conflict.
+      wolverine:
+        patterns: ["WolverineFx*"]
+      nuget:
+        patterns: ["*"]
+        exclude-patterns: ["WolverineFx*"]
+        update-types: [minor, patch]
+    # Weft skips .NET 11 (STS) and moves to .NET 12 (LTS). These packages' major versions follow .NET's, so 11.x
+    # needs net11.0; 12.0 still opens a pull request. Remove this and the docker ignore after the upgrade.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        versions: [">= 11.0, < 12.0"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        versions: [">= 11.0, < 12.0"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">= 11.0, < 12.0"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        versions: [">= 11.0, < 12.0"]
+      # The EF Core tools in src/dotnet-tools.json have to match Microsoft.EntityFrameworkCore.Design.
+      - dependency-name: "dotnet-ef"
+        versions: [">= 11.0, < 12.0"]
+
+  - package-ecosystem: npm
+    directory: /src/Weft.Web
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      prefix-development: fix
+      include: scope
+    groups:
+      npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope
+    groups:
+      docker:
+        update-types: [minor, patch]
+    # Skips the .NET 11 images until the move to .NET 12 (see the nuget ignore above), and Node's odd-numbered
+    # releases, which are never LTS.
+    ignore:
+      - dependency-name: "dotnet/*"
+        versions: [">= 11.0, < 12.0"]
+      - dependency-name: "node"
+        versions: [">= 27, < 28"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        update-types: [minor, patch]

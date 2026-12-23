@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    What the API and the message bus see: the manager interfaces, their request/response/message records (the HTTP
+    and message JSON), the exceptions they throw, ContractJsonContext and MessageQueues. Everything here is public.
+  -->
+  <ItemGroup>
+    <!-- Only for [MessageIdentity] on the messages. -->
+    <PackageReference Include="WolverineFx" />
+  </ItemGroup>
+</Project>
