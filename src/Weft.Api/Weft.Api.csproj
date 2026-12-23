@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!--
+      The web page is built by Vite into src/Weft.Web/dist and served from there (WebPage.cs), not from this
+      project's wwwroot. Without this, the SDK lists wwwroot at build time and Development runs fail when it's gone.
+    -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <!-- A person or a small team on a small server: workstation GC keeps one heap instead of one per core (about 40 MB less). -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- Less JIT-compiled code kept in memory (about 10 MB) for a little peak speed Weft doesn't need. -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <PackageReference Include="WolverineFx" />
+    <PackageReference Include="WolverineFx.Http" />
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+    <ProjectReference Include="../Weft.Core/Weft.Core.csproj" />
+  </ItemGroup>
+  <!--
+    Wolverine's generated code (ServiceRegistration.UseWeftGeneratedCode). Debug builds compile it at startup with
+    Roslyn and ignore Internal/Generated, so stale files there can't break them. Release builds compile the files
+    the codegen write command puts there (see CONTRIBUTING.md), and leave Roslyn out. The parentheses in the conditions are required.
+  -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
+    <Compile Remove="Internal/Generated/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The GC compacts sooner rather than let the heap grow (0 is off, 9 the most aggressive). -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+</Project>

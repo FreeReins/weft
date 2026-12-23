@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Where Weft's data lives and comes from: PostgreSQL (DbContext, entities, migrations, backups) and files. The accessor contracts (Contracts/) and ResourceAccessRegistration are public; the rest is internal.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- Only for `dotnet ef migrations add`: the migrations themselves need nothing from it at run time. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <!-- Saves database changes and queued messages together (MessageAccess). -->
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <!-- Writes the entity/contract mapping at build time (Persistence/). Nothing ships at run time. -->
+    <PackageReference Include="Castaway" PrivateAssets="all" />
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+    <ProjectReference Include="../Weft.Utilities/Weft.Utilities.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Composition only: CoreRegistration wires up the projects below and sets up the message bus. Only CoreRegistration
+    is public; the API sees the contracts through Weft.Contracts.
+  -->
+  <ItemGroup>
+    <PackageReference Include="WolverineFx" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <PackageReference Include="WolverineFx.Postgresql" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- PrivateAssets: Weft.Api sees Weft.Contracts through its own reference, and compiles against nothing else
+         below Core. Runtime assets still flow, so the packages these projects use ship with it. -->
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="../Weft.Utilities/Weft.Utilities.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="../Weft.ResourceAccess/Weft.ResourceAccess.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="../Weft.Accounts/Weft.Accounts.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="../Weft.Operations/Weft.Operations.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="../Weft.Boards/Weft.Boards.csproj" PrivateAssets="compile;contentfiles;analyzers;build" />
+  </ItemGroup>
+</Project>

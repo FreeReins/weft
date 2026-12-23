@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Release builds pass the real one (-p:Version=1.4.0); Settings → About shows it and compares it with GitHub's
+         latest release. A build without one is a development build, which isn't compared. -->
+    <Version>0.0.0-dev</Version>
+    <!-- MSBuild's default is obj\ with a backslash, which dotnet watch 10.0 puts unchanged into the path of
+         staticwebassets.development.json, so on Linux it can't read that file and static file hot reload fails. -->
+    <BaseIntermediateOutputPath>obj/</BaseIntermediateOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Lets the build report the IDE rules set in .editorconfig (IDE0005, IDE0130). -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- CS1591: not every public member needs an XML comment. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <!-- Enforces one type per file; .editorconfig turns its other rules off. -->
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+  <!-- Every other project's internals are tested from the one test project. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Weft.Core.Tests'">
+    <InternalsVisibleTo Include="Weft.Core.Tests" />
+  </ItemGroup>
+</Project>

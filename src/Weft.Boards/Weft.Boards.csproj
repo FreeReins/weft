@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Boards: workspaces' boards, their lists and cards, ordering by rank, labels, checklists and who may open a board
+    (BoardManager, RankEngine, AccessValidationEngine). Internal apart from BoardsRegistration; Weft.Core references it
+    privately, so Weft.Api sees it only through the manager interfaces.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+    <ProjectReference Include="../Weft.Utilities/Weft.Utilities.csproj" />
+    <ProjectReference Include="../Weft.ResourceAccess/Weft.ResourceAccess.csproj" />
+  </ItemGroup>
+</Project>

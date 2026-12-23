@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- TUnit tests are an executable: run them with `dotnet run`. -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <ProjectReference Include="../Weft.Contracts/Weft.Contracts.csproj" />
+    <ProjectReference Include="../Weft.Utilities/Weft.Utilities.csproj" />
+    <ProjectReference Include="../Weft.ResourceAccess/Weft.ResourceAccess.csproj" />
+    <ProjectReference Include="../Weft.Accounts/Weft.Accounts.csproj" />
+    <ProjectReference Include="../Weft.Operations/Weft.Operations.csproj" />
+    <ProjectReference Include="../Weft.Boards/Weft.Boards.csproj" />
+    <ProjectReference Include="../Weft.Core/Weft.Core.csproj" />
+    <!-- The Api's request checks (cross-site checks) are plain functions tested here too. -->
+    <ProjectReference Include="../Weft.Api/Weft.Api.csproj" />
+  </ItemGroup>
+</Project>

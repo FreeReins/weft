@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!--
+      A version listed here also applies where a package arrives only through another one. Npgsql's EF Core provider
+      asks for no more than a minimum EF Core version, so without this projects could build against older EF Core
+      assemblies than Microsoft.EntityFrameworkCore.Design and the rest, and the build reports a version conflict.
+    -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Castaway" Version="1.11.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <!-- Not referenced directly: pins the EF Core that Npgsql.EntityFrameworkCore.PostgreSQL brings in. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="StyleCop.Analyzers" Version="1.3.180" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
+    <PackageVersion Include="TUnit" Version="1.95.9" />
+    <PackageVersion Include="WolverineFx" Version="7.2.0" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.2.0" />
+    <PackageVersion Include="WolverineFx.Http" Version="7.2.0" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="7.2.0" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.2.0" />
+  </ItemGroup>
+</Project>
