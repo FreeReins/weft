@@ -17,6 +17,7 @@
   --border: #dcdfe4;
   --accent: #3b5bdb;
   --accent-text: #ffffff;
+  --bad: #b42318;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
 }
 
@@ -30,6 +31,7 @@
     --border: #353a44;
     --accent: #7c9bff;
     --accent-text: #0b1020;
+    --bad: #ff8a80;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -70,14 +72,63 @@ a { color: var(--accent); }
   text-decoration: none;
 }
 
-.welcome {
-  max-width: 40rem;
-  margin: 12vh auto 0;
-  padding: 0 var(--space-4);
+.spacer { flex: 1; }
+
+.muted { color: var(--text-muted); }
+
+.bad { color: var(--bad); }
+
+/* A narrow centred card: setup and sign-in. */
+.panel {
+  width: min(26rem, 100% - 2 * var(--space-4));
+  margin: 10vh auto var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-.welcome h1 { font-size: 28px; margin: 0 0 var(--space-2); }
+.panel h1 { font-size: 22px; margin: 0 0 var(--space-2); }
 
-.welcome p { color: var(--text-muted); }
+/* A full-width screen with a heading. */
+.page {
+  width: min(72rem, 100% - 2 * var(--space-4));
+  margin: var(--space-6) auto;
+}
 
-.status { margin-top: var(--space-6); }
+.page h1 { font-size: 22px; margin: 0 0 var(--space-4); }
+
+form { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+
+label, .field { display: grid; gap: var(--space-1); }
+
+label { font-weight: 550; }
+
+.hint { font-weight: 400; font-size: 13px; color: var(--text-muted); }
+
+input {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+button {
+  font: inherit;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+}
+
+button.primary {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}

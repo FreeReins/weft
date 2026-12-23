@@ -21,13 +21,16 @@ can sign in, make boards with lists and cards, and share a board with a team tha
 
 ### M1: accounts
 
-- [ ] Entities: `User`, `Workspace` (personal or team), `WorkspaceMember` (role: Owner, Admin, Member, Viewer)
-- [ ] First-run setup creates the first user (server admin) and their personal workspace
-- [ ] Sign-in with a cookie, lockout, sign-out. Port from chef-bot: `Sessions`, `SignInLimits`, `AdminOnlyHandler`,
-      `KnownDevices`, the `AddWeftSignIn` part of `ServiceRegistration`, `AccountManager`, `SecurityEngine`
-- [ ] `RequireAuthorizeOnAll` on endpoints, `/openapi` behind sign-in
-- [ ] `Fakes/` and `TestCore` in the tests; copy the `add-stored-entity` and `add-core-operation` skills, adapted
-- [ ] Web: setup and sign-in screens, a workspace page that lists (no) boards
+- [x] Entities: `User`, `Workspace` (personal or team), `WorkspaceMember` (role: Owner, Admin, Member, Viewer)
+- [x] First-run setup creates the first user (server admin) and their personal workspace
+- [x] Sign-in with a cookie, lockout (fixed: 5 wrong passwords, 15 minutes), known devices, per-address limit,
+      sign-out, change password, sign out everywhere
+- [x] `RequireAuthorizeOnAll` on endpoints, `/openapi` behind sign-in; `GET /api/workspaces`
+- [x] `Fakes/` and `TestCore` in the tests; the `add-stored-entity` and `add-core-operation` skills
+- [x] Web: setup and sign-in screens, a workspace page that lists (no) boards
+
+Left for later: lockout rules an admin can change and "always use HTTPS" (a security settings screen), API tokens,
+password reset links and a recovery setting, removing people (comes with M5's members).
 
 ### M2: boards core (back end)
 

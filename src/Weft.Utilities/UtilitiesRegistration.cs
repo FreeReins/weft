@@ -10,6 +10,7 @@ public static class UtilitiesRegistration
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<SetupLock>();
         return services;
     }
 }

@@ -28,6 +28,8 @@ if (database is not null)
 builder.Services.AddHostedService<WeftStartup>();
 
 builder.Services.AddWeft(builder.Configuration);
+builder.Services.AddWeftSignIn(builder.Configuration);
+builder.Services.AddWeftSignInLimits();
 builder.Logging.AddWeftLogViewer();
 
 // HTTP always; HTTPS too when Https:Mode is SelfSigned or Certificate.
@@ -60,11 +62,14 @@ app.UseExceptionHandler();
 app.UseWeftSecurityHeaders();
 app.UseWeftProxyHeaders();
 app.UseWeftCrossSiteCheck();
+app.UseRateLimiter();
 app.UseWeftHttpsRedirect();
 app.UseWeftWebPage();
-// M1 adds sign-in here (UseAuthentication, UseAuthorization) and requires it on every endpoint and on /openapi.
-app.MapOpenApi();
-// A Swagger page at /docs for trying the API.
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapOpenApi().RequireAuthorization();
+// A Swagger page at /docs for trying the API. The page itself is open, but it reads /openapi/v1.json with the
+// browser's sign-in cookie, so it only lists the API once you are signed in.
 app.UseSwaggerUI(swagger =>
 {
     swagger.RoutePrefix = "docs";
@@ -73,7 +78,8 @@ app.UseSwaggerUI(swagger =>
 });
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok"))).ExcludeFromDescription();
 
-app.MapWolverineEndpoints();
+// Every API endpoint needs a signed-in user unless it is marked [AllowAnonymous].
+app.MapWolverineEndpoints(endpoints => endpoints.RequireAuthorizeOnAll());
 
 app.MapWeftWebPage();
 

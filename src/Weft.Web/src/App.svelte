@@ -1,23 +1,31 @@
 <script>
   import { onMount } from 'svelte';
-  import { api } from './lib/api.js';
+  import { session, loadSession, signOut } from './lib/session.svelte.js';
   import { listen } from './lib/live.js';
+  import Setup from './screens/Setup.svelte';
+  import SignIn from './screens/SignIn.svelte';
+  import Workspaces from './screens/Workspaces.svelte';
 
-  /** 'checking', 'ok' or 'down': whether the server answers /health. */
-  let server = $state('checking');
+  /** Why signing out didn't work, shown next to the button. */
+  let signOutError = $state('');
 
-  async function check() {
+  onMount(() => {
+    loadSession();
+  });
+
+  async function leave() {
     try {
-      const health = await api('GET', '/health');
-      server = health?.status === 'ok' ? 'ok' : 'down';
-    } catch {
-      server = 'down';
+      await signOut();
+      signOutError = '';
+    } catch (error) {
+      signOutError = `${error.message} You're still signed in; try again.`;
     }
   }
 
-  onMount(() => {
-    check();
-    return listen(() => check());
+  // The live stream needs a signed-in user, so it only runs while someone is.
+  $effect(() => {
+    if (session.screen !== 'ready') return;
+    return listen(() => {});
   });
 </script>
 
@@ -26,12 +34,23 @@
     <img src="/icon.svg" alt="" width="24" height="24">
     <span>Weft</span>
   </a>
+  {#if session.user}
+    <span class="spacer"></span>
+    <span class="muted">{session.user.displayName}</span>
+    {#if signOutError}<span class="bad" role="alert">{signOutError}</span>{/if}
+    <button type="button" onclick={leave}>Sign out</button>
+  {/if}
 </header>
 
-<main class="welcome">
-  <h1>Your boards will live here</h1>
-  <p>Weft is running. Sign-in comes next, then boards, lists and cards.</p>
-  <p class="status" role="status">
-    {#if server === 'checking'}Checking the server…{:else if server === 'ok'}The server is up.{:else}The server isn't answering. Check that Weft is running, then reload the page.{/if}
-  </p>
-</main>
+{#if session.error}
+  <main class="panel">
+    <h1>Weft can't be reached</h1>
+    <p role="alert">{session.error} Check that Weft is running, then reload the page.</p>
+  </main>
+{:else if session.screen === 'setup'}
+  <Setup />
+{:else if session.screen === 'sign-in'}
+  <SignIn />
+{:else if session.screen === 'ready'}
+  <Workspaces />
+{/if}

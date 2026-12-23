@@ -1,0 +1,35 @@
+# Checks the links in every Markdown file. On pull requests: links and anchors inside the repository only, so the check
+# is fast and never fails because another site is down. Weekly: outside links too. Either run fails when a
+# link is broken and lists the broken ones in its summary. Both read .github/lychee.toml, as scripts/dev.sh links does.
+name: Links
+
+on:
+  pull_request:
+    paths: ["**/*.md", ".github/lychee.toml", ".github/workflows/links.yml"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  internal:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .github/lychee.toml --include-fragments --offline './**/*.md' './.github/*.md'
+          fail: true
+
+  external:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .github/lychee.toml --include-fragments './**/*.md' './.github/*.md'
+          fail: true

@@ -1,15 +1,19 @@
+using JasperFx.CodeGeneration;
+using JasperFx;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Weft.Api.Https;
 using Weft.Api.Live;
 using Weft.Api.Logging;
+using Weft.Contracts.Messages;
+using Weft.Contracts.Services;
 using Weft.Core;
-using JasperFx;
-using JasperFx.CodeGeneration;
-using Microsoft.AspNetCore.HttpOverrides;
 using Wolverine;
 
 namespace Weft.Api;
 
-/// <summary>The composition root: wires the core, HTTPS, logging and live updates together.</summary>
+/// <summary>The composition root: wires the core, sign-in, HTTPS, logging and live updates together.</summary>
 public static class ServiceRegistration
 {
     public static IServiceCollection AddWeft(this IServiceCollection services, IConfiguration configuration)
@@ -36,8 +40,7 @@ public static class ServiceRegistration
     /// </summary>
     public static void ResolveWeftServicesFromContainer(this WolverineOptions wolverine)
     {
-        // One line per manager interface: wolverine.CodeGeneration.AlwaysUseServiceLocationFor<IBoardManager>();
-        _ = wolverine;
+        wolverine.CodeGeneration.AlwaysUseServiceLocationFor<IAccountManager>();
     }
 
     /// <summary>
@@ -62,6 +65,61 @@ public static class ServiceRegistration
                 profile.AssertAllPreGeneratedTypesExist = mode == TypeLoadMode.Static;
             }
         });
+    }
+
+    /// <summary>
+    /// Sign-in with a cookie. The API answers 401 or 403 instead of redirecting to a login page, a session ends as
+    /// soon as its account is removed or its password changes, and endpoints marked with the
+    /// <see cref="Sessions.AdminPolicy"/> policy are for server admins only.
+    /// </summary>
+    public static IServiceCollection AddWeftSignIn(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Cookies are encrypted with keys kept on disk, so sessions survive a restart.
+        services.AddDataProtection().SetApplicationName("Weft").PersistKeysToFileSystem(new DirectoryInfo(KeysFolder(configuration)));
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy(Sessions.AdminPolicy, policy => policy.RequireRole(Sessions.AdminRole));
+        services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, AdminOnlyHandler>();
+        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+        {
+            options.Cookie.Name = "weft.session";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.ExpireTimeSpan = TimeSpan.FromDays(30);
+            options.SlidingExpiration = true;
+
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+            options.Events.OnValidatePrincipal = async context =>
+            {
+                var accounts = context.HttpContext.RequestServices.GetRequiredService<IAccountManager>();
+                SessionInfo? session = null;
+                if (Sessions.UserId(context.Principal) is Guid userId)
+                {
+                    session = await accounts.FindSessionAsync(userId, context.HttpContext.RequestAborted);
+                }
+
+                if (!Sessions.IsCurrent(context.Principal, session))
+                {
+                    context.RejectPrincipal();
+                }
+                else if (Sessions.AdminChanged(context.Principal, session!))
+                {
+                    context.ReplacePrincipal(Sessions.Principal(session!));
+                    context.ShouldRenew = true;
+                }
+            };
+        });
+
+        return services;
     }
 
     /// <summary>

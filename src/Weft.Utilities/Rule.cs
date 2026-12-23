@@ -5,7 +5,8 @@ namespace Weft.Utilities;
 
 /// <summary>
 /// One-line guard clauses that throw Weft's exceptions with a plain sentence. Each check reads as what must hold,
-/// and the compiler still knows it holds afterwards. This is the only place those exceptions are thrown.
+/// and the compiler still knows it holds afterwards. The core throws those exceptions only through here; the API
+/// host (Weft.Api), which can't reference this project, throws its own.
 /// </summary>
 public static class Rule
 {
@@ -26,6 +27,9 @@ public static class Rule
             throw new NotAllowedException(message);
         }
     }
+
+    /// <summary>A <see cref="NotSignedInException"/> to throw, for a sign-in that is refused.</summary>
+    public static NotSignedInException SignInRefused(string message) => new(message);
 
     /// <summary>Throws a <see cref="ConflictException"/> if <paramref name="conflict"/> holds.</summary>
     public static void NoConflict([DoesNotReturnIf(true)] bool conflict, string message)
