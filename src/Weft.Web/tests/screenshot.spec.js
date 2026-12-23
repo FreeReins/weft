@@ -2,7 +2,8 @@
 // Runs only through scripts/dev.sh web-shot <address>, which sets SHOT_PATH; playwright.config.js skips it otherwise.
 import { test } from './fixtures.js';
 
-test('screenshot', async ({ page }) => {
+test('screenshot', async ({ page, api }) => {
+  void api;
   const address = process.env.SHOT_PATH;
   await page.goto(address);
   await page.waitForLoadState('networkidle');

@@ -12,6 +12,8 @@
 #                           screenshot an address of the web page, answered from the test stubs, in each test project
 #                           (light, dark, phone) into src/Weft.Web/shots/, then exit
 #   scripts/dev.sh test     run the tests again on every save
+#   scripts/dev.sh links    check the links in every Markdown file, first inside the repository (as pull requests do),
+#                           then outside links too (as the weekly check does), then exit
 #   scripts/dev.sh db       start the dev database only
 #   scripts/dev.sh psql     open a SQL prompt on the dev database
 #   scripts/dev.sh stop     stop the dev database
@@ -52,6 +54,7 @@ web=src/Weft.Web
 web_output=src/Weft.Web/dist
 web_container=weft-dev-web
 web_test_modules=weft-web-test-modules
+lychee_image=docker.io/lycheeverse/lychee:latest
 node_image=docker.io/library/node:26-alpine
 
 port_in_use() {
@@ -144,6 +147,30 @@ web_test() {
         sh -c 'npm install --no-audit --no-fund --loglevel=error && exec npx playwright test "$@"' web-test "$@"
 }
 
+# Runs lychee with .github/lychee.toml: this machine's when there is one, otherwise in a container.
+run_lychee() {
+    if command -v lychee >/dev/null 2>&1; then
+        lychee --config .github/lychee.toml --include-fragments "$@"
+    else
+        "$engine" run --rm --init --volume "$PWD:/input:z" --workdir /input "$lychee_image" --config .github/lychee.toml --include-fragments "$@"
+    fi
+}
+
+# Both checks always run, so one report shows every broken link. Fails when either finds one.
+check_links() {
+    local failed=0
+    echo "Checking links inside the repository..."
+    run_lychee --offline './**/*.md' './.github/*.md' || failed=1
+    echo
+    echo "Checking outside links too..."
+    run_lychee './**/*.md' './.github/*.md' || failed=1
+    if ((failed)); then
+        echo "Some links are broken: fix the ones listed above, then run scripts/dev.sh links again." >&2
+        exit 1
+    fi
+    echo "Every link works."
+}
+
 run_app() {
     start_db
 
@@ -214,6 +241,9 @@ case "${1:-run}" in
         SHOT_PATH="$2" web_test --reporter=line "${@:3}"
         echo "Screenshots are in $web/shots/."
         ;;
+    links)
+        check_links
+        ;;
     test)
         exec dotnet watch --project src/Weft.Core.Tests run
         ;;
@@ -242,7 +272,7 @@ case "${1:-run}" in
         run_app
         ;;
     *)
-        sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
         exit 1
         ;;
 esac

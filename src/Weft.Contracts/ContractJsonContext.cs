@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Weft.Contracts.Messages;
 
 namespace Weft.Contracts;
 
@@ -11,5 +12,11 @@ namespace Weft.Contracts;
 /// event that is used on its own. Enums are written by name.
 /// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true)]
-[JsonSerializable(typeof(string))]
+// Accounts
+[JsonSerializable(typeof(SessionResponse))]
+[JsonSerializable(typeof(NewAccount))]
+[JsonSerializable(typeof(SignInRequest))]
+[JsonSerializable(typeof(UserResponse))]
+[JsonSerializable(typeof(ChangePasswordRequest))]
+[JsonSerializable(typeof(IReadOnlyList<WorkspaceResponse>))]
 public sealed partial class ContractJsonContext : JsonSerializerContext;

@@ -1,0 +1,20 @@
+# Link check settings, shared by scripts/dev.sh links and .github/workflows/links.yml so both check the same way.
+# Run it with --include-fragments on './**/*.md' './.github/*.md'; add --offline to check only links and anchors inside the repository.
+# Anchors are turned on with the flag, not here: this setting's format changed in lychee 0.24, the flag's didn't.
+
+no_progress = true
+
+# A site that is slow or restarting isn't a broken link: try again before reporting it. Nor is one that answers but
+# limits requests (429), so that counts as working.
+max_retries = 5
+retry_wait_time = 5
+timeout = 30
+accept = ["100..=103", "200..=299", "429"]
+
+exclude_path = ["node_modules", "dist"]
+
+# Example addresses in the docs aren't real links.
+exclude = [
+    '^https?://(localhost|127\.0\.0\.1|weft\.(local|example\.com)|example\.com)',
+    '^https?://[^/]*:(5080|5173|5443|8080|8443)',
+]

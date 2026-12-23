@@ -89,8 +89,8 @@ Placement and rules of thumb:
   own queue (`[StickyHandler(MessageQueues.…)]`), must be safe to run twice, logs expected problems instead of
   throwing, and never retries by hand: `CoreRegistration` has the retry policies. Each message has
   `[MessageIdentity("weft.<name>.v1")]` and a line in `ContractJsonContext`, and only gains fields.
-- **One process per database:** `LiveUpdates` and `HttpsPolicy` keep state in memory. A second server would need
-  PostgreSQL LISTEN/NOTIFY and a broadcast; don't add more such state without listing it here.
+- **One process per database:** `LiveUpdates`, `HttpsPolicy` and `SetupLock` keep state in memory. A second server
+  would need PostgreSQL LISTEN/NOTIFY, a broadcast and an advisory lock; don't add more such state without listing it here.
 - **No hand-written `partial`.** A class over 400 lines (`FileSizeTests`) is split by responsibility into a new class.
 - **Something new to store:** the entity in `Weft.ResourceAccess/Persistence/`, the data contract in
   `Weft.ResourceAccess/Contracts/Messages/`, `[MapsTo]` on the entity, a migration (below), and a line in
@@ -162,6 +162,24 @@ light mode, dark mode and at phone width. `scripts/dev.sh web-shot /` screenshot
 - Colour contrast is checked, so fade things with the muted colours, not `opacity`. Don't turn axe rules off.
 - The tests run in Playwright's container, whose version must match the exact `@playwright/test` version pinned in
   `package.json`. Bump both together.
+
+## Repository settings
+
+Pull requests are squash merged with their title as the commit message, so a title must be a
+[Conventional Commit](https://www.conventionalcommits.org) (`feat:`, `fix(web):`, `chore:`, ...): the **PR title**
+check says how when one isn't. Dependabot's minor and patch updates turn on auto-merge and merge once the checks pass.
+
+One-time setup on GitHub:
+
+1. **Settings → General → Pull Requests**: allow only **squash merging**, with **Default commit message** set to
+   **Pull request title and description**; tick **Allow auto-merge** and **Automatically delete head branches**.
+2. **Settings → Rules → Rulesets → New branch ruleset** for `main`: **Restrict deletions**, **Block force pushes**,
+   **Require a pull request before merging** (0 approvals, so Dependabot's updates can merge) and **Require status
+   checks to pass** with `checks` and `title` (they can be picked once each has run on a pull request).
+3. A fine-grained personal access token with access to this repository and **Contents** and **Pull requests** read
+   and write, saved under **Settings → Secrets and variables → Dependabot** as `AUTOMERGE_TOKEN`.
+
+`scripts/dev.sh links` runs the same link check as the **Links** workflow (`.github/lychee.toml`).
 
 ## Style
 

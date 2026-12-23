@@ -66,6 +66,9 @@ File-scoped namespaces matching folders, one top-level type per file. A ternary 
 `Task`, takes a lambda or chains calls: use an `if`. The web page is one component per screen in
 `src/Weft.Web/src/screens/`; colours and spacing come from the tokens in `src/styles.css`.
 
+For a new stored table or a new manager operation and endpoint, follow the skill `.claude/skills/add-stored-entity`
+or `.claude/skills/add-core-operation`.
+
 ## Reference
 
 Weft's structure follows the ChefBot project. A local copy may be at `../chef-bot` (look up how it does something

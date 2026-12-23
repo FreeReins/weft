@@ -18,6 +18,8 @@ public static class ResourceAccessRegistration
     {
         services.AddDbContext<WeftDbContext>(database => database.UseNpgsql(options.ConnectionString));
         services.AddScoped<IMessageAccess, MessageAccess>();
+        services.AddScoped<IAccountAccess, AccountAccess>();
+        services.AddScoped<IWorkspaceAccess, WorkspaceAccess>();
         return services;
     }
 
